@@ -62,7 +62,7 @@ public class MD2RazorTests
         // When
         var generatedCode = new MD2Razor().GenerateCode(markdownPath, markdownText, [], _globalOptions);
 
-        // Then: the code block stays in the markup content as Markdig renders it.
+        // Then, the code block stays in the markup content as Markdig renders it.
         generatedCode.Contains("__builder.AddMarkupContent(0, @\"<pre><code class=\"\"language-csharp\"\">var x = 1;\n</code></pre>").IsTrue(generatedCode);
         generatedCode.Contains("OpenComponent").IsFalse(generatedCode);
     }
@@ -78,7 +78,7 @@ public class MD2RazorTests
         // When
         var generatedCode = new MD2Razor().GenerateCode(markdownPath, markdownText, [], globalOptions);
 
-        // Then: the code text is passed with LF line breaks and without a trailing line break.
+        // Then, the code text is passed with LF line breaks and without a trailing line break.
         generatedCode.Contains("__builder.OpenComponent<Foo.CodeBlock>(").IsTrue(generatedCode);
         generatedCode.Contains("nameof(Foo.CodeBlock.Code), \"var x = 1;\\n\\nvar y = 2;\");").IsTrue(generatedCode);
     }

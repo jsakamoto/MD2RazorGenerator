@@ -76,13 +76,67 @@ The following keys are available in the YAML front matter of Markdown files:
 
 ## MSBuild Properties
 
-You can control the behavior of MD2RazorGenerator with the following MSBuild property:
+You can control the behavior of MD2RazorGenerator with the following MSBuild properties:
 
 | Property | Description | Default Value |
 |----------|-------------|---------------|
 | MD2RazorDefaultBaseClass | The default base class for generated Razor components. | `Microsoft.AspNetCore.Components.ComponentBase` |
+| MD2RazorCodeBlockComponent | The Razor component that renders code blocks. See [Rendering Code Blocks with Your Own Component](#rendering-code-blocks-with-your-own-component). | (none) |
+
+## Rendering Code Blocks with Your Own Component
+
+By default, a code block is rendered as a `<pre><code class="language-xxx">` element, in the same way as Markdig renders it.
+
+You can render code blocks with your own Razor component instead, for example to add syntax highlighting. Set the type name of the component to the `MD2RazorCodeBlockComponent` MSBuild property in your project file.
+
+```xml
+<PropertyGroup>
+  <MD2RazorCodeBlockComponent>MyApp.Components.CodeBlock</MD2RazorCodeBlockComponent>
+</PropertyGroup>
+```
+
+The component renders the whole code block, including the `<pre>` and `<code>` elements. It receives the following parameters.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| Code | `string` | The text in the code block. Line breaks are LF, and there is no line break at the end. |
+| Language | `string` | The language name after the opening fence, such as `csharp`. It is an empty string when there is no language name. Indented code blocks also get an empty string. |
+| Arguments | `string` | The rest of the opening fence line after the language name, as it is. For example, ```` ```csharp title="Program.cs" {1,3} ```` passes `title="Program.cs" {1,3}`. It is passed only when it is not empty. |
+| AdditionalAttributes | `IReadOnlyDictionary<string, object>` | The attributes in braces on the opening fence line. For example, ```` ```csharp {.my-class #my-id data-x=1} ```` passes `id`, `class`, and `data-x`. The `language-xxx` class that Markdig adds is not included. It is passed only when there are attributes. |
+
+The component must have the `Code` and `Language` parameters. It doesn't need the `Arguments` and `AdditionalAttributes` parameters if your Markdown files don't use them. If a Markdown file uses them and the component doesn't have them, the build fails.
+
+Here is a simple example.
+
+```razor
+@* Components/CodeBlock.razor *@
+<pre @attributes="AdditionalAttributes"><code class="language-@Language">@Code</code></pre>
+
+@code {
+    [Parameter] public string Code { get; set; } = "";
+
+    [Parameter] public string Language { get; set; } = "";
+
+    [Parameter] public string? Arguments { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
+```
+
+Please note the following points.
+
+- Diagram code blocks, such as ```` ```mermaid ````, are not passed to the component. They are rendered in the same way as Markdig renders them.
+- A code block is passed to the component when it is at the top level, or inside lists, block quotes, and custom containers (`:::`). A code block inside any other element, such as a footnote, is rendered in the same way as Markdig renders it.
+- Markdig reads only the first `{` on the opening fence line as the start of attributes.
+  - If the braces don't follow the attribute syntax, such as `{1,3-5}`, the whole text stays in `Arguments`, and no attributes are set.
+  - Text after valid attribute braces is dropped. For example, in ```` ```csharp {.foo} title="Program.cs" ````, `title="Program.cs"` is lost. Write the attribute braces at the end of the line.
+- Markdig reads ```` ```csharp:Program.cs ```` (no space) as the language name `csharp:Program.cs`.
 
 ## Known Limitations
+
+### Code Blocks Inside Raw HTML
+
+When you set the `MD2RazorCodeBlockComponent` MSBuild property, a code block between raw HTML tags, such as `<details>` and `</details>`, may not be rendered correctly. The HTML before and after the code block becomes separate pieces of markup, so the browser may close the `<details>` element before the code block. Please avoid putting code blocks between raw HTML tags.
 
 ### _Imports.razor Parsing
 
