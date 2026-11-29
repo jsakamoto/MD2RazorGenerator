@@ -32,6 +32,7 @@ public class BuildTests
         ["net8.0"],
         ["net9.0"],
         ["net10.0"],
+        ["net11.0"],
     ];
 
     [TestCaseSource(nameof(TargetFrameworks))]
