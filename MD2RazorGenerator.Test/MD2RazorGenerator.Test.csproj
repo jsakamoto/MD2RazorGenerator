@@ -45,6 +45,7 @@
 
   <PropertyGroup>
     <_MD2Razor_MarkdownFile_Pattern>Fixtures\*.md;Fixtures\2025+Jan\*.md</_MD2Razor_MarkdownFile_Pattern>
+    <MD2RazorCodeBlockComponent>MD2RazorGenerator.Test.Fixtures.ComponentTypes.TestCodeBlock</MD2RazorCodeBlockComponent>
   </PropertyGroup>
 
   <Import Project="../MD2RazorGenerator/PackageContents/build/MD2RazorPopulateMarkdownFiles.targets" />

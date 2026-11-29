@@ -113,8 +113,6 @@ public class MD2Razor
                 sourceBuilder.AppendLine();
             }
 
-            sourceBuilder.Append($"        __builder.AddMarkupContent({n++}, @\"");
-
             // Update the Markdown document to add target="_blank" to external links.
             foreach (var node in markdownDoc.Descendants())
             {
@@ -131,11 +129,20 @@ public class MD2Razor
                 }
             }
 
-            // Convert the Markdown document to HTML using the configured pipeline.
-            var html = markdownDoc.ToHtml(this._markdownPipeline).Replace("\"", "\"\"");
-            sourceBuilder.Append(html);
+            var codeBlockWriter = string.IsNullOrEmpty(globalOptions.CodeBlockComponent) ? null :
+                new CodeBlockComponentWriter(this._markdownPipeline, globalOptions.CodeBlockComponent, markdownDoc, sourceBuilder, n);
+            if (codeBlockWriter?.HasTargets == true)
+            {
+                // Render code blocks with the specified component, and the rest as markup content.
+                n = codeBlockWriter.Write(markdownDoc);
+            }
+            else
+            {
+                // Convert the Markdown document to HTML using the configured pipeline.
+                var html = markdownDoc.ToHtml(this._markdownPipeline).Replace("\"", "\"\"");
+                sourceBuilder.AppendLine($"        __builder.AddMarkupContent({n++}, @\"{html}\");");
+            }
 
-            sourceBuilder.AppendLine("\");");
             sourceBuilder.AppendLine("    }"); // End of BuildRenderTree method
         }
 

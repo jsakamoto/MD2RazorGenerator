@@ -155,4 +155,40 @@ public class GeneratedPageTests
         using var cut = context.Render<global::MD2RazorGenerator.Test.Fixtures._2025_Jan._001_Sapporo>();
         cut.MarkupMatches("<h1 id=\"section\">001</h1>");
     }
+
+    [Test]
+    public void CodeBlock_Component_Test()
+    {
+        using var context = new BunitContext();
+        using var cut = context.Render<Sample07_CodeBlocks>();
+
+        // Code blocks inside a list or a quote keep their ancestor elements, and the mermaid block stays as Markdig renders it.
+        cut.MarkupMatches("""
+            <h1 id="code-blocks">Code Blocks</h1>
+            <test-code-block language="csharp">var x = 1;</test-code-block>
+            <test-code-block language="csharp" arguments="title=&quot;Program.cs&quot; {1,3}">var y = 2;</test-code-block>
+            <test-code-block language="js" id="bar" class="foo" data-x="1">let z = 3;</test-code-block>
+            <test-code-block language="">indented</test-code-block>
+            <ul>
+                <li>
+                    <p>item</p>
+                    <test-code-block language="">no language</test-code-block>
+                </li>
+            </ul>
+            <blockquote>
+                <test-code-block language="html">&lt;p&gt;Hello&lt;/p&gt;</test-code-block>
+            </blockquote>
+            <pre class="mermaid">graph TD;
+            </pre>
+            """);
+
+        // MarkupMatches does not compare whitespace strictly, so check the code text exactly.
+        cut.FindComponents<TestCodeBlock>().Select(c => c.Instance.Code).Is(
+            "var x = 1;",
+            "var y = 2;",
+            "let z = 3;",
+            "indented",
+            "no language",
+            "<p>Hello</p>");
+    }
 }
