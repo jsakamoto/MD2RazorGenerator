@@ -149,7 +149,72 @@ For best results, keep your `@using` directives in `_Imports.razor` files simple
 
 ## Appendix: Code Syntax Highlighting
 
-This NuGet package does not provide code syntax highlighting itself. To enable code syntax highlighting, you can use [Prism.js](https://prismjs.com/). Follow these steps:
+This NuGet package does not provide code syntax highlighting itself. To enable code syntax highlighting, you can use [Prismizor](https://github.com/jsakamoto/Toolbelt.Blazor.Prismizor) or [Prism.js](https://prismjs.com/).
+
+### Using Prismizor
+
+Prismizor is a C# port of Prism.js. It highlights code blocks while the component renders, without JavaScript. Prismizor requires .NET 10 or later. Follow these steps:
+
+**1.** Add the Prismizor NuGet package to your project:
+
+```shell
+dotnet add package Toolbelt.Blazor.Prismizor
+```
+
+**2.** Add a link to a theme CSS file of Prismizor to your fallback page, such as `wwwroot/index.html`, or to `App.razor`:
+
+```html
+<link rel="stylesheet" href="_content/Toolbelt.Blazor.Prismizor/themes/prism.min.css" />
+```
+
+**3.** Add a component that highlights a code block with Prismizor. For example, create `Components/PrismizorCodeBlock.razor`:
+
+```razor
+@using Toolbelt.Blazor.Prismizor
+<pre class="language-@_grammar.Id" @attributes="AdditionalAttributes"><code class="language-@_grammar.Id">@_highlightedCode</code></pre>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Language { get; set; } = "";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Grammar _grammar = PrismizorLanguages.Plain;
+
+    private MarkupString _highlightedCode;
+
+    protected override void OnParametersSet()
+    {
+        _grammar = GetGrammar(Language);
+        _highlightedCode = new MarkupString(PrismizorHighlighter.Highlight(Code, _grammar));
+    }
+
+    private static Grammar GetGrammar(string language)
+    {
+        switch (language)
+        {
+            case "html": return PrismizorLanguages.Markup;
+            case "csharp": return PrismizorLanguages.CSharp;
+            default: return PrismizorLanguages.Plain;
+        }
+    }
+}
+```
+
+The `CodeBlock` component of Prismizor can't be used here directly, because its `Language` parameter is a grammar object, not a language name. The component above finds the grammar from the language name. Add a case to the `switch` statement for each language that you use. Please don't use a dictionary for this. A `switch` statement lets the trimming remove the grammars of the languages that you don't use.
+
+**4.** Set the component to the `MD2RazorCodeBlockComponent` MSBuild property in your project file:
+
+```xml
+<PropertyGroup>
+  <MD2RazorCodeBlockComponent>YourNamespace.Components.PrismizorCodeBlock</MD2RazorCodeBlockComponent>
+</PropertyGroup>
+```
+
+### Using Prism.js
+
+Prism.js highlights code blocks with JavaScript in the browser, after the component has rendered. Follow these steps:
 
 **1.** Add the Prism.js CSS and JS files to your project. One of the easiest ways is to use a CDN. Add the following to your fallback page, such as `wwwroot/index.html`:
 
