@@ -106,7 +106,7 @@ public class MD2Razor
             if (!string.IsNullOrWhiteSpace(frontMatter.PageTitle))
             {
                 sourceBuilder.AppendLine($"        __builder.OpenComponent<global::Microsoft.AspNetCore.Components.Web.PageTitle>({n++});");
-                sourceBuilder.AppendLine($"        __builder.AddAttribute({n++}, \"ChildContent\", (global::Microsoft.AspNetCore.Components.RenderFragment)((__builder2) => {{");
+                sourceBuilder.AppendLine($"        __builder.AddComponentParameter({n++}, \"ChildContent\", (global::Microsoft.AspNetCore.Components.RenderFragment)((__builder2) => {{");
                 sourceBuilder.AppendLine($"            __builder2.AddContent({n++}, @\"{frontMatter.PageTitle?.Replace("\"", "\"\"")}\");");
                 sourceBuilder.AppendLine($"        }}));");
                 sourceBuilder.AppendLine($"        __builder.CloseComponent();");

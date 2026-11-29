@@ -145,16 +145,16 @@ internal class CodeBlockComponentWriter
         var attributes = GetAttributes(codeBlock.TryGetAttributes(), excludeClass: language == "" ? null : "language-" + language);
 
         this.AppendLine($"__builder.OpenComponent<{this._componentType}>({this._sequence++});");
-        this.AppendLine($"__builder.AddAttribute({this._sequence++}, nameof({this._componentType}.Code), {ToLiteral(code)});");
-        this.AppendLine($"__builder.AddAttribute({this._sequence++}, nameof({this._componentType}.Language), {ToLiteral(language)});");
+        this.AppendLine($"__builder.AddComponentParameter({this._sequence++}, nameof({this._componentType}.Code), {ToLiteral(code)});");
+        this.AppendLine($"__builder.AddComponentParameter({this._sequence++}, nameof({this._componentType}.Language), {ToLiteral(language)});");
         if (arguments != "")
         {
-            this.AppendLine($"__builder.AddAttribute({this._sequence++}, nameof({this._componentType}.Arguments), {ToLiteral(arguments)});");
+            this.AppendLine($"__builder.AddComponentParameter({this._sequence++}, nameof({this._componentType}.Arguments), {ToLiteral(arguments)});");
         }
         if (attributes.Count > 0)
         {
             var entries = string.Join(", ", attributes.Select(a => $"[{ToLiteral(a.Key)}] = {ToLiteral(a.Value)}"));
-            this.AppendLine($"__builder.AddAttribute({this._sequence++}, nameof({this._componentType}.AdditionalAttributes), new global::System.Collections.Generic.Dictionary<string, object> {{ {entries} }});");
+            this.AppendLine($"__builder.AddComponentParameter({this._sequence++}, nameof({this._componentType}.AdditionalAttributes), new global::System.Collections.Generic.Dictionary<string, object> {{ {entries} }});");
         }
         this.AppendLine("__builder.CloseComponent();");
     }
