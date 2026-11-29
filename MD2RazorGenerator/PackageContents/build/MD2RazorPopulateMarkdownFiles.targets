@@ -5,6 +5,7 @@
     <CompilerVisibleProperty Include="ProjectDir" />
     <CompilerVisibleProperty Include="RootNamespace" />
     <CompilerVisibleProperty Include="MD2RazorDefaultBaseClass" />
+    <CompilerVisibleProperty Include="MD2RazorCodeBlockComponent" />
   </ItemGroup>
 
   <PropertyGroup>

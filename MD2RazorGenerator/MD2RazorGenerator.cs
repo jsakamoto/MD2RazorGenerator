@@ -52,7 +52,8 @@ public partial class MD2RazorGenerator : IIncrementalGenerator
             .Select((options, _) => new GlobalOptions(
                 rootNamespace: options.GlobalOptions.TryGetValue("build_property.RootNamespace", out var rootNamespace) ? rootNamespace : "",
                 projectDir: options.GlobalOptions.TryGetValue("build_property.ProjectDir", out var projectDir) ? projectDir : "",
-                defaultBaseClass: options.GlobalOptions.TryGetValue("build_property.MD2RazorDefaultBaseClass", out var defaultBaseClass) ? defaultBaseClass : ""
+                defaultBaseClass: options.GlobalOptions.TryGetValue("build_property.MD2RazorDefaultBaseClass", out var defaultBaseClass) ? defaultBaseClass : "",
+                codeBlockComponent: options.GlobalOptions.TryGetValue("build_property.MD2RazorCodeBlockComponent", out var codeBlockComponent) ? codeBlockComponent : ""
             ));
     }
 }
