@@ -8,15 +8,15 @@ MD2RazorGenerator is a NuGet package (`MD2RazorGenerator`, root namespace `Toolb
 
 ## Commands
 
-The SDK is pinned to .NET 10 in `global.json`, which also selects Microsoft.Testing.Platform as the test runner. So `dotnet test` takes `--project`, and runner options go directly on the command line.
+The SDK is pinned to .NET 11 in `global.json`, which also selects Microsoft.Testing.Platform as the test runner. So `dotnet test` takes `--project`, and runner options go directly on the command line.
 
 ```shell
 dotnet build MD2RazorGenerator.slnx
 dotnet pack MD2RazorGenerator -c Release          # writes the .nupkg to _dist/
 
-# Unit tests (multi-targets net8.0/net9.0/net10.0)
+# Unit tests (multi-targets net8.0/net9.0/net10.0/net11.0)
 dotnet test --project MD2RazorGenerator.Test
-dotnet test --project MD2RazorGenerator.Test -f net10.0 --filter "FullyQualifiedName~GeneratedPageTests"
+dotnet test --project MD2RazorGenerator.Test -f net11.0 --filter "FullyQualifiedName~GeneratedPageTests"
 
 # Build tests (run real `dotnet build` on a fixture project; slow)
 dotnet test --project MD2RazorGenerator.Build.Test
