@@ -170,10 +170,27 @@ dotnet add package Toolbelt.Blazor.Prismizor
 <link rel="stylesheet" href="_content/Toolbelt.Blazor.Prismizor/themes/prism.min.css" />
 ```
 
-**3.** Add a component that highlights a code block with Prismizor. For example, create `Components/PrismizorCodeBlock.razor`.
+**3.** Register the languages that your code blocks use in `Program.cs`. The first argument of `Register()` is the language. The rest are the aliases that the code blocks can use, such as `html` in `` ```html ``. You can always use the Prism.js language ID, such as `csharp`, without giving it as an alias.
+
+```csharp
+// Program.cs
+using Toolbelt.Blazor.Extensions.DependencyInjection;
+using Toolbelt.Blazor.Prismizor;
+...
+builder.Services.AddPrismizorLanguageRegistry(registry =>
+{
+    registry.Register(PrismizorLanguages.Markup, "html");
+    registry.Register(PrismizorLanguages.CSharp);
+});
+```
+
+Only the languages registered here are referenced from your code, so the trimming can remove the grammars of the other languages. If your app uses prerendering or the Interactive Auto render mode, register the languages in both projects, the server project and the client project.
+
+**4.** Add a component that highlights a code block with Prismizor. For example, create `Components/PrismizorCodeBlock.razor`.
 
 ```razor
 @using Toolbelt.Blazor.Prismizor
+@inject IPrismizorLanguageRegistry LanguageRegistry
 <pre class="language-@_grammar.Id" @attributes="AdditionalAttributes"><code class="language-@_grammar.Id">@_highlightedCode</code></pre>
 
 @code {
@@ -189,25 +206,15 @@ dotnet add package Toolbelt.Blazor.Prismizor
 
     protected override void OnParametersSet()
     {
-        _grammar = GetGrammar(Language);
-        _highlightedCode = new MarkupString(PrismizorHighlighter.Highlight(Code, _grammar));
-    }
-
-    private static Grammar GetGrammar(string language)
-    {
-        switch (language)
-        {
-            case "html": return PrismizorLanguages.Markup;
-            case "csharp": return PrismizorLanguages.CSharp;
-            default: return PrismizorLanguages.Plain;
-        }
+        _grammar = LanguageRegistry.TryGet(Language, out var grammar) ? grammar : PrismizorLanguages.Plain;
+        _highlightedCode = new MarkupString(PrismizorHighlighter.Highlight(Code, _grammar, LanguageRegistry));
     }
 }
 ```
 
-You can't use the `CodeBlock` component of Prismizor here directly, because its `Language` parameter takes a grammar object, not a language name. The component above finds the grammar from the language name. Add a case to the `switch` statement for each language that you use. Please don't use a dictionary for this. With a `switch` statement, the trimming can remove the grammars of the languages that you don't use.
+You can't use the `CodeBlock` component of Prismizor here directly, because its `Language` parameter takes a grammar object, not a language name. The component above finds the grammar from the language name with the language registry that you set up in step 3. A code block of a language that is not registered stays plain text.
 
-**4.** Set the component to the `MD2RazorCodeBlockComponent` MSBuild property in your project file.
+**5.** Set the component to the `MD2RazorCodeBlockComponent` MSBuild property in your project file.
 
 ```xml
 <PropertyGroup>

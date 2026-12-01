@@ -1,4 +1,5 @@
 @using Toolbelt.Blazor.Prismizor
+@inject IPrismizorLanguageRegistry LanguageRegistry
 @* Renders a code block in Markdown files. It is set to the "MD2RazorCodeBlockComponent" MSBuild property in the project file. *@
 <pre class="language-@this._grammar.Id" @attributes="this.AdditionalAttributes"><code class="language-@this._grammar.Id">@this._highlightedCode</code></pre>
 
@@ -15,18 +16,7 @@
 
     protected override void OnParametersSet()
     {
-        this._grammar = GetGrammar(this.Language);
-        this._highlightedCode = new MarkupString(PrismizorHighlighter.Highlight(this.Code, this._grammar));
-    }
-
-    // A switch keeps only the grammars used here, so the trimming can remove the other languages.
-    private static Grammar GetGrammar(string language)
-    {
-        switch (language)
-        {
-            case "html": return PrismizorLanguages.Markup;
-            case "csharp": return PrismizorLanguages.CSharp;
-            default: return PrismizorLanguages.Plain;
-        }
+        this._grammar = this.LanguageRegistry.TryGet(this.Language, out var grammar) ? grammar : PrismizorLanguages.Plain;
+        this._highlightedCode = new MarkupString(PrismizorHighlighter.Highlight(this.Code, this._grammar, this.LanguageRegistry));
     }
 }
