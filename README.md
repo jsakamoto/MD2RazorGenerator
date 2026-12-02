@@ -151,7 +151,7 @@ For the best results, keep the `@using` directives in `_Imports.razor` files sim
 
 MD2RazorGenerator doesn't highlight the syntax of code blocks by itself. This section shows two ways to do it, with [Prismizor](https://github.com/jsakamoto/Toolbelt.Blazor.Prismizor) or with [Prism.js](https://prismjs.com/).
 
-- **Prismizor** highlights code blocks in C# while the component renders, without JavaScript. It also works in static SSR. It requires .NET 10 or later.
+- **Prismizor** highlights code blocks in C# while the component renders, without JavaScript. It also works in static SSR.
 - **Prism.js** highlights code blocks with JavaScript in the browser, after the component has rendered. The steps below don't work in static SSR, because they call Prism.js from `OnAfterRenderAsync`, and static SSR doesn't call it.
 
 ### Using Prismizor
